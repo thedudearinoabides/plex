@@ -30,7 +30,8 @@ pull request, daily, and on demand:
    `/usr/lib/plexmediaserver` is kept.
 4. Copies it onto `cgr.dev/chainguard/wolfi-base` (pinned by digest, kept
    current by Dependabot), applies pending Wolfi package updates and adds
-   `tzdata` and `wget` (for the health check). Nothing else is installed: Plex bundles its own libraries and
+   `tzdata`, `wget` (for the health check) and `tini` (PID 1, see below).
+   Nothing else is installed: Plex bundles its own libraries and
    only needs glibc, which Wolfi provides.
 5. **Fails the run if Trivy finds any fixable vulnerability rated MEDIUM or
    higher outside Plex's own files.** Plex's files (listed in
@@ -203,6 +204,15 @@ docker run ... \
   --device /dev/dvb --group-add "$(stat -c %g /dev/dvb/adapter0/frontend0)" \
   ghcr.io/thedudearinoabides/plex:latest
 ```
+
+### PID 1
+
+The entrypoint is `tini -- "/usr/lib/plexmediaserver/Plex Media Server"`.
+Plex's helper processes, notably Plex Tuner Service (DVR and DVB tuners, on
+127.0.0.1:32600), exit as soon as their parent is PID 1 because they take
+that to mean Plex has died. With tini as PID 1 they stay up; tini also reaps
+zombie transcoder processes and forwards stop signals to Plex. You do not
+need `--init`.
 
 ### Health check
 
