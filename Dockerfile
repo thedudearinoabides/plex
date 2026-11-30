@@ -11,21 +11,27 @@
 
 FROM cgr.dev/chainguard/wolfi-base:latest@sha256:f451ed0bb366a673c00f8c785c525714aee443096c7e2376b7b98aa0b74c88d7 AS unpack
 
-ARG PLEX_URL
+ARG PLEX_VERSION
 ARG PLEX_SHA1
 ARG PLEX_SHA256
+ARG TARGETARCH
 
 # Build-stage tools only; none of them reach the final image.
-RUN apk add --no-cache "binutils>=2" "tar>=1" "xz>=5" "zstd>=1"
+RUN apk add --no-cache "binutils>=2" "xz>=5"
 
-ADD --checksum=sha256:${PLEX_SHA256} ${PLEX_URL} /build/plex.deb
+# Plex's download host is fixed here; only the version and architecture vary.
+ADD --checksum=sha256:${PLEX_SHA256} \
+    https://downloads.plex.tv/plex-media-server-new/${PLEX_VERSION}/debian/plexmediaserver_${PLEX_VERSION}_${TARGETARCH}.deb \
+    /build/plex.deb
 
 WORKDIR /build
 RUN set -eu; \
-    echo "${PLEX_SHA1}  plex.deb" | sha1sum -c -; \
-    ar x plex.deb; \
+    printf '%s  plex.deb\n' "${PLEX_SHA1}" > plex.deb.sha1; \
+    sha1sum -c plex.deb.sha1; \
+    ar x plex.deb data.tar.xz; \
+    xz -d data.tar.xz; \
     mkdir root; \
-    tar -xf data.tar.* -C root ./usr/lib/plexmediaserver; \
+    tar -xf data.tar -C root ./usr/lib/plexmediaserver; \
     test -x "root/usr/lib/plexmediaserver/Plex Media Server"
 
 FROM cgr.dev/chainguard/wolfi-base:latest@sha256:f451ed0bb366a673c00f8c785c525714aee443096c7e2376b7b98aa0b74c88d7

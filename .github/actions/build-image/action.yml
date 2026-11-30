@@ -47,7 +47,6 @@ runs:
         platforms: linux/${{ inputs.arch }}
         build-args: |
           PLEX_VERSION=${{ inputs.version }}
-          PLEX_URL=${{ inputs.url }}
           PLEX_SHA1=${{ inputs.sha1 }}
           PLEX_SHA256=${{ inputs.sha256 }}
           APK_REFRESH=${{ github.run_id }}
@@ -78,7 +77,6 @@ runs:
         platforms: linux/${{ inputs.arch }}
         build-args: |
           PLEX_VERSION=${{ inputs.version }}
-          PLEX_URL=${{ inputs.url }}
           PLEX_SHA1=${{ inputs.sha1 }}
           PLEX_SHA256=${{ inputs.sha256 }}
           APK_REFRESH=${{ github.run_id }}
