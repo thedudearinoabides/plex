@@ -52,19 +52,28 @@ elapsed=$((SECONDS - start))
 echo "Plex API answered HTTP $code after ${elapsed}s"
 identity="$(curl -s http://127.0.0.1:32400/identity)"
 
-# Let Plex settle (plugins, tuner service), then check the built-in
-# healthcheck command works inside the container too.
-sleep 20
+pid="$(docker inspect -f '{{.State.Pid}}' "$name")"
+
+# Plex starts its tuner service (DVR, /dev/dvb) on 127.0.0.1:32600 shortly
+# after the API is up; it must stay up.
+tuner=down
+for _ in $(seq 1 30); do
+  if sudo nsenter -t "$pid" -n ss -Hltn 'sport = :32600' | grep -q .; then tuner=up; break; fi
+  sleep 2
+done
+sleep 15
+sudo nsenter -t "$pid" -n ss -Hltn 'sport = :32600' | grep -q . || tuner=down
+echo "Plex Tuner Service: $tuner"
+
+# The built-in healthcheck command must work inside the container too.
 health=ok
 docker exec "$name" wget -q -O /dev/null http://127.0.0.1:32400/identity || health=failed
-
-pid="$(docker inspect -f '{{.State.Pid}}' "$name")"
 x() { docker exec "$name" sh -c "$1" 2>/dev/null || true; }
 {
   echo "### Runtime report ($(docker exec "$name" uname -m))"
   echo
   echo "- run as: \`--read-only --cap-drop ALL --security-opt no-new-privileges --user ${uid}:${gid} --tmpfs /tmp\`, empty /config and /transcode"
-  echo "- \`GET /identity\`: HTTP ${code} after ${elapsed}s; in-image healthcheck command: ${health}"
+  echo "- \`GET /identity\`: HTTP ${code} after ${elapsed}s; in-image healthcheck command: ${health}; Plex Tuner Service (127.0.0.1:32600): ${tuner}"
   echo "- image size (uncompressed): $(( $(docker image inspect -f '{{.Size}}' "$image") / 1024 / 1024 )) MiB"
   echo
   echo "<details><summary>/identity</summary>"; echo; echo '```'; echo "$identity"; echo '```'; echo "</details>"
@@ -100,6 +109,10 @@ x() { docker exec "$name" sh -c "$1" 2>/dev/null || true; }
 } > "$report"
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; fi
 
+if [ "$tuner" != up ]; then
+  echo "Plex Tuner Service is not listening on 127.0.0.1:32600" >&2
+  exit 1
+fi
 if [ "$health" != ok ]; then
   echo "healthcheck command failed inside the container" >&2
   exit 1
