@@ -90,8 +90,12 @@ x() { docker exec "$name" sh -c "$1" 2>/dev/null || true; }
   echo "<details><summary>Disk use</summary>"; echo; echo '```'
   x "du -sh /usr/lib/plexmediaserver /usr/lib /usr/share /etc 2>/dev/null"
   echo '```'; echo "</details>"
-  echo "<details><summary>Plex log (last 40 lines)</summary>"; echo; echo '```'
-  sudo tail -n 40 "$work/config/Library/Application Support/Plex Media Server/Logs/Plex Media Server.log" 2>/dev/null || echo "no log"
+  logs="$work/config/Library/Application Support/Plex Media Server/Logs"
+  echo "<details><summary>Plex warnings and errors</summary>"; echo; echo '```'
+  sudo grep -hE ' (WARN|ERROR) - ' "$logs/Plex Media Server.log" 2>/dev/null | cut -c1-300 | tail -n 40 || echo "none"
+  echo '```'; echo "</details>"
+  echo "<details><summary>Plex Tuner Service log</summary>"; echo; echo '```'
+  sudo sh -c 'ls "$1"; tail -n 30 "$1"/Plex\ Tuner\ Service*.log' _ "$logs" 2>/dev/null | cut -c1-300 || echo "no log"
   echo '```'; echo "</details>"
 } > "$report"
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; fi
