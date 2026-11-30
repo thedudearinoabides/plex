@@ -1,0 +1,8 @@
+# Plex's own files inside the image: the unpacked Plex Media Server package
+# and the libraries Plex bundles with it. Vulnerabilities in these are fixed
+# only by a new Plex Media Server release, so the scan gate skips them. They
+# are still scanned and reported (run summary, report artifact, Security tab,
+# signed vuln attestation). Wolfi packages are never skipped.
+# One Trivy --skip-dirs pattern per line.
+/usr/lib/plexmediaserver
+/usr/lib/plexmediaserver/**

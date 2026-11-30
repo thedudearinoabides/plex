@@ -1,0 +1,16 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/build-image
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+
+  # Wolfi base image digest (both stages of the Dockerfile).
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: daily
