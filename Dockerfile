@@ -7,7 +7,8 @@
 # /usr/lib/plexmediaserver is kept.
 #
 # Wolfi is glibc-based (Plex is glibc-only) and minimal: the runtime stage
-# adds only tzdata to wolfi-base and applies pending package updates.
+# adds only tzdata and wget (for the healthcheck) to wolfi-base and applies
+# pending package updates.
 
 FROM cgr.dev/chainguard/wolfi-base:latest@sha256:f451ed0bb366a673c00f8c785c525714aee443096c7e2376b7b98aa0b74c88d7 AS unpack
 
@@ -43,7 +44,7 @@ ARG PLEX_VERSION
 ARG APK_REFRESH=manual
 RUN echo "apk refresh ${APK_REFRESH}" >/dev/null; \
     apk upgrade --no-cache && \
-    apk add --no-cache "tzdata>=2024a" && \
+    apk add --no-cache "tzdata>=2024a" "wget>=1.21" && \
     install -d -m 1777 /config /transcode
 
 # Owned by root and read-only for the user Plex runs as.
@@ -66,7 +67,8 @@ EXPOSE 32400/tcp 1900/udp 32410/udp 32412/udp 32413/udp 32414/udp 32469/tcp 8324
 # Any UID/GID works (docker run --user); this is only the default.
 USER 65532:65532
 
-# Healthy once the local Plex API answers (busybox wget from wolfi-base).
+# Healthy once the local Plex API answers. wolfi-base has no HTTP client, so
+# GNU wget (about 0.5 MB, no new libraries) is the one addition for this.
 HEALTHCHECK --interval=60s --timeout=10s --start-period=3m --retries=3 \
   CMD ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:32400/identity"]
 

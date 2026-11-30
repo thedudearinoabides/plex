@@ -30,7 +30,7 @@ pull request, daily, and on demand:
    `/usr/lib/plexmediaserver` is kept.
 4. Copies it onto `cgr.dev/chainguard/wolfi-base` (pinned by digest, kept
    current by Dependabot), applies pending Wolfi package updates and adds
-   `tzdata`. Nothing else is installed: Plex bundles its own libraries and
+   `tzdata` and `wget` (for the health check). Nothing else is installed: Plex bundles its own libraries and
    only needs glibc, which Wolfi provides.
 5. **Fails the run if Trivy finds any fixable vulnerability rated MEDIUM or
    higher outside Plex's own files.** Plex's files (listed in
@@ -207,8 +207,8 @@ docker run ... \
 ### Health check
 
 The image has a JSON-form `HEALTHCHECK` that requests
-`http://127.0.0.1:32400/identity` with busybox `wget` (already in
-wolfi-base, nothing extra installed).
+`http://127.0.0.1:32400/identity` with GNU `wget`, the only package added
+for it (wolfi-base has no HTTP client).
 
 ## Known vulnerabilities
 

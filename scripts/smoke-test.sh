@@ -69,7 +69,7 @@ x() { docker exec "$name" sh -c "$1" 2>/dev/null || true; }
   echo
   echo "<details><summary>/identity</summary>"; echo; echo '```'; echo "$identity"; echo '```'; echo "</details>"
   echo "<details><summary>Processes (uid, gid, command)</summary>"; echo; echo '```'
-  docker top "$name" -eo uid,gid,args | cut -c1-160
+  docker top "$name" -eo pid,uid,gid,args | cut -c1-160
   echo '```'; echo "</details>"
   echo "<details><summary>Capabilities and no_new_privs of the main process</summary>"; echo; echo '```'
   sudo grep -E '^(Cap(Prm|Eff|Bnd|Amb)|NoNewPrivs|Seccomp):' "/proc/$pid/status"
