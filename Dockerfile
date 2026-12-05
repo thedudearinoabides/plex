@@ -10,7 +10,7 @@
 # adds only tzdata, wget (for the healthcheck) and tini (as PID 1) to
 # wolfi-base and applies pending package updates.
 
-FROM cgr.dev/chainguard/wolfi-base:latest@sha256:f451ed0bb366a673c00f8c785c525714aee443096c7e2376b7b98aa0b74c88d7 AS unpack
+FROM cgr.dev/chainguard/wolfi-base:latest@sha256:cc7d4006ee760d035bbfb8475cabbed324d2ee400bfce8972742a318608d31fd AS unpack
 
 ARG PLEX_VERSION
 ARG PLEX_SHA1
@@ -35,7 +35,7 @@ RUN set -eu; \
     tar -xf data.tar -C root ./usr/lib/plexmediaserver; \
     test -x "root/usr/lib/plexmediaserver/Plex Media Server"
 
-FROM cgr.dev/chainguard/wolfi-base:latest@sha256:f451ed0bb366a673c00f8c785c525714aee443096c7e2376b7b98aa0b74c88d7
+FROM cgr.dev/chainguard/wolfi-base:latest@sha256:cc7d4006ee760d035bbfb8475cabbed324d2ee400bfce8972742a318608d31fd
 
 ARG PLEX_VERSION
 
