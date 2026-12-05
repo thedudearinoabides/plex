@@ -40,9 +40,12 @@ FROM cgr.dev/chainguard/wolfi-base:latest@sha256:f451ed0bb366a673c00f8c785c52571
 ARG PLEX_VERSION
 
 # Changes every CI run so the package-update layer is never served stale
-# from the build cache.
+# from the build cache. wolfi-base pins each package it ships to an exact
+# version in /etc/apk/world, which turns "apk upgrade" into a no-op; the
+# pins are dropped first so fixes published since the base image apply.
 ARG APK_REFRESH=manual
 RUN echo "apk refresh ${APK_REFRESH}" >/dev/null; \
+    sed -i -E 's/[=<>~].*$//' /etc/apk/world && \
     apk upgrade --no-cache && \
     apk add --no-cache "tzdata>=2024a" "wget>=1.21" "tini>=0.19" && \
     install -d -m 1777 /config /transcode

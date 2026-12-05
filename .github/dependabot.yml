@@ -1,9 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: github-actions
-    directories:
-      - /
-      - /.github/actions/build-image
+    directory: /
     schedule:
       interval: weekly
     cooldown:
